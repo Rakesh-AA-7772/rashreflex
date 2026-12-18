@@ -57,6 +57,13 @@ const stageCopy = $('stageCopy');
 const feedbackZone = $('feedbackZone');
 const feedbackMain = $('feedbackMain');
 const feedbackSub = $('feedbackSub');
+const feedbackKicker = document.querySelector('.feedback-kicker');
+const ghostPbValue = $('ghostPbValue');
+const sessionRecap = $('sessionRecap');
+const sessionAvg = $('sessionAvg');
+const sessionBest = $('sessionBest');
+const sessionConsistency = $('sessionConsistency');
+const aimModeToggle = $('aimModeToggle');
 const feedbackAgainBtn = $('feedbackAgainBtn');
 const lastResult = $('lastResult');
 const bestResult = $('bestResult');
@@ -89,6 +96,9 @@ let comboCount = 0;
 let sessionHighestCombo = 0;
 let dailyChallenge = null;
 let recentTimes = [];
+let sessionTimes = [];
+let isAimMode = false;
+let badgeState = { pbCount: 0, unlocked: [], latest: '' };
 let isEditingProfile = false;
 
 let waitingSound = null;
@@ -190,6 +200,13 @@ function triggerPBCeremony() {
     feedbackMain.classList.add('pb-glow');
     setTimeout(() => feedbackMain.classList.remove('pb-glow'), 1200);
   }
+}
+
+function triggerPerfectFlash() {
+  if (!gameStage) return;
+  gameStage.classList.remove('perfect-hit');
+  void gameStage.offsetWidth;
+  gameStage.classList.add('perfect-hit');
 }
 
 function startFakeCue() {
@@ -448,6 +465,119 @@ function renderSparkline() {
   `;
 }
 
+
+function badgeStorageKey() {
+  return currentUser ? `rashreflex_badges_${currentUser.uid}` : null;
+}
+
+function saveBadgeState() {
+  const key = badgeStorageKey();
+  if (!key) return;
+  try { localStorage.setItem(key, JSON.stringify(badgeState)); } catch {}
+}
+
+function renderBadgeUnlock() {
+  const badge = $('badgeUnlock');
+  const label = $('badgeUnlockText');
+  if (!badge || !label) return;
+  if (!badgeState.latest) {
+    badge.classList.add('hidden');
+    return;
+  }
+  label.textContent = badgeState.latest;
+  badge.classList.remove('hidden');
+}
+
+function loadBadgeState() {
+  badgeState = { pbCount: 0, unlocked: [], latest: '' };
+  const key = badgeStorageKey();
+  if (key) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || 'null');
+      if (saved && typeof saved === 'object') {
+        badgeState.pbCount = Number.isFinite(saved.pbCount) ? Math.max(0, saved.pbCount) : 0;
+        badgeState.unlocked = Array.isArray(saved.unlocked)
+          ? saved.unlocked.filter((item) => typeof item === 'string').slice(0, 20)
+          : [];
+        badgeState.latest = typeof saved.latest === 'string' ? saved.latest : '';
+      }
+    } catch {}
+  }
+  renderBadgeUnlock();
+}
+
+function unlockBadge(id, label) {
+  if (badgeState.unlocked.includes(id)) return;
+  badgeState.unlocked.push(id);
+  badgeState.latest = label;
+  saveBadgeState();
+  renderBadgeUnlock();
+}
+
+function checkStreakBadges() {
+  if (comboCount === 3) unlockBadge('streak-3', '3 IN A ROW · FIRST STREAK');
+  if (comboCount === 5) unlockBadge('streak-5', '5 IN A ROW · HOT STREAK');
+  if (comboCount === 10) unlockBadge('streak-10', '10 IN A ROW · UNSTOPPABLE');
+}
+
+function registerPersonalBestBadge() {
+  badgeState.pbCount += 1;
+  if (badgeState.pbCount >= 3) {
+    unlockBadge('pb-3', 'RECORD BREAKER · 3 PERSONAL BESTS');
+  } else {
+    saveBadgeState();
+  }
+}
+
+function renderSessionRecap(times) {
+  if (!sessionRecap || !Array.isArray(times) || times.length < 5) return;
+  const average = times.reduce((sum, value) => sum + value, 0) / times.length;
+  const best = Math.min(...times);
+  const meanDeviation = times.reduce((sum, value) => sum + Math.abs(value - average), 0) / times.length;
+  if (sessionAvg) sessionAvg.textContent = formatMs(average);
+  if (sessionBest) sessionBest.textContent = formatMs(best);
+  if (sessionConsistency) sessionConsistency.textContent = `±${Math.round(meanDeviation)} ms`;
+  sessionRecap.classList.remove('hidden');
+}
+
+function updateGhostPb(resultMs = null, previousBestMs = undefined) {
+  if (!ghostPbValue) return;
+  const best = previousBestMs === undefined
+    ? (typeof profile?.bestTimeMs === 'number' ? profile.bestTimeMs : null)
+    : previousBestMs;
+  if (typeof resultMs === 'number') {
+    if (best === null) ghostPbValue.textContent = 'FIRST RECORD';
+    else if (resultMs < best) ghostPbValue.textContent = `−${Math.round(best - resultMs)} MS`;
+    else if (resultMs === best) ghostPbValue.textContent = 'MATCHED PB';
+    else ghostPbValue.textContent = `+${Math.round(resultMs - best)} MS`;
+    return;
+  }
+  ghostPbValue.textContent = best === null ? 'SET A RECORD' : formatMs(best).toUpperCase();
+}
+
+function placeAimTarget() {
+  if (!isAimMode || !gameButton) return;
+  const x = 19 + Math.random() * 62;
+  const y = 48 + Math.random() * 28;
+  gameButton.style.left = `${x.toFixed(1)}%`;
+  gameButton.style.top = `${y.toFixed(1)}%`;
+}
+
+function syncAimModeUi() {
+  if (gameStage) gameStage.classList.toggle('aim-mode', isAimMode);
+  if (aimModeToggle) {
+    aimModeToggle.classList.toggle('active', isAimMode);
+    aimModeToggle.setAttribute('aria-pressed', String(isAimMode));
+  }
+  const state = $('aimModeState');
+  if (state) state.textContent = isAimMode ? 'ON' : 'OFF';
+  if (isAimMode) placeAimTarget();
+  else if (gameButton) {
+    gameButton.style.removeProperty('left');
+    gameButton.style.removeProperty('top');
+  }
+}
+
 function getDifficultyConfig(difficulty) {
   const configs = {
     easy: { waitMin: 800, waitMax: 1500, name: 'EASY', color: '#00ff41' },
@@ -535,15 +665,17 @@ function resetGameStage() {
   const shareRow = document.getElementById('shareRow');
   if (shareRow) shareRow.remove();
 
+  if (sessionRecap) sessionRecap.classList.add('hidden');
+  syncAimModeUi();
+
   if (stageCopy) {
-    stageCopy.innerHTML = `
-      <h3>Click to get started</h3>
-      <p>Wait for the screen to turn green. Click too early and you will have to restart.</p>
-    `;
+    stageCopy.innerHTML = isAimMode
+      ? '<span class="stage-index">AIM MODE / READY</span><h3>Find the target.</h3><p>Wait for green, then hit the marked target.</p>'
+      : '<h3>Click to get started</h3><p>Wait for the screen to turn green. Click too early and you will have to restart.</p>';
   }
 
   if (gameButton) {
-    gameButton.textContent = 'Click to get started';
+    gameButton.textContent = isAimMode ? 'START' : 'Click to get started';
     gameButton.disabled = false;
     gameButton.classList.remove('hidden');
   }
@@ -759,6 +891,7 @@ async function updateProfileView() {
 
   if (lastResult) lastResult.textContent = formatMs(profile.lastTimeMs ?? null);
   if (bestResult) bestResult.textContent = formatMs(profile.bestTimeMs ?? null);
+  updateGhostPb();
 
   if (profile.nickname && typeof profile.bestTimeMs === 'number') {
     syncLeaderboardDoc(profile.bestTimeMs, 'nickname').catch(console.error);
@@ -893,18 +1026,18 @@ function startRound() {
     feedbackZone.classList.add('hidden');
     feedbackZone.classList.remove('record-break');
   }
+  if (sessionRecap) sessionRecap.classList.add('hidden');
 
   setStageState('waiting');
 
   if (stageCopy) {
-    stageCopy.innerHTML = `
-      <h3>Red screen</h3>
-      <p>Stay calm. Wait for green.</p>
-    `;
+    stageCopy.innerHTML = isAimMode
+      ? '<span class="stage-index">AIM MODE / LOCK ON</span><h3>Wait for green.</h3><p>The target will move when the signal appears.</p>'
+      : '<h3>Red screen</h3><p>Stay calm. Wait for green.</p>';
   }
 
   if (gameButton) {
-    gameButton.textContent = 'Waiting...';
+    gameButton.textContent = isAimMode ? 'WAIT' : 'Waiting...';
     gameButton.disabled = false;
     gameButton.classList.remove('hidden');
   }
@@ -933,15 +1066,15 @@ function startRound() {
     const pf = document.getElementById('pressureFill');
     if (pf) { pf.style.transition = 'none'; pf.style.width = '0%'; }
 
+    if (isAimMode) placeAimTarget();
     if (stageCopy) {
-      stageCopy.innerHTML = `
-        <h3>Green screen</h3>
-        <p>Click now.</p>
-      `;
+      stageCopy.innerHTML = isAimMode
+        ? '<span class="stage-index">AIM MODE / GO</span><h3>Target live.</h3><p>Hit it now.</p>'
+        : '<h3>Green screen</h3><p>Click now.</p>';
     }
 
     if (gameButton) {
-      gameButton.textContent = 'Click!';
+      gameButton.textContent = isAimMode ? 'TAP' : 'Click!';
     }
   }, delay);
 
@@ -959,11 +1092,13 @@ async function finishRound(timeMs) {
   setStageState('idle');
 
   const prevBestMs = typeof profile?.bestTimeMs === 'number' ? profile.bestTimeMs : null;
-  const isPB = prevBestMs !== null && timeMs < prevBestMs;
+  const isPB = prevBestMs === null || timeMs < prevBestMs;
 
   comboCount++;
   if (comboCount > sessionHighestCombo) sessionHighestCombo = comboCount;
   updateComboDisplay();
+  checkStreakBadges();
+  updateGhostPb(timeMs, prevBestMs);
 
   const feedback = getFeedbackMessage(timeMs);
   const recordText = getRecordMessage(timeMs, profile?.bestTimeMs ?? null);
@@ -974,7 +1109,9 @@ async function finishRound(timeMs) {
   }
 
   if (feedbackMain) feedbackMain.textContent = formatMs(timeMs);
+  if (feedbackKicker) feedbackKicker.textContent = timeMs < 150 ? 'PERFECT REFLEX' : 'ROUND COMPLETE';
   if (feedbackSub) feedbackSub.textContent = `${feedback.main}. ${recordText}`;
+  if (timeMs < 150) triggerPerfectFlash();
   if (stageCopy) stageCopy.innerHTML = '';
   if (gameButton) gameButton.classList.add('hidden');
 
@@ -984,8 +1121,15 @@ async function finishRound(timeMs) {
   playSound(greenClickSound);
 
   if (isPB) {
+    registerPersonalBestBadge();
     triggerPBCeremony();
     checkAndTriggerTierPromotion(prevBestMs, timeMs);
+  }
+
+  sessionTimes.push(timeMs);
+  if (sessionTimes.length >= 5) {
+    renderSessionRecap(sessionTimes.slice(0, 5));
+    sessionTimes = [];
   }
 
   try {
@@ -1145,6 +1289,8 @@ async function enterApp() {
   listenLeaderboard();
   await updateStats();
   await updateProfileView();
+  sessionTimes = [];
+  loadBadgeState();
   resetGameStage();
   loadRecentTimes();
   loadDailyChallenge().catch(() => {});
@@ -1267,8 +1413,15 @@ function initializeEventListeners() {
 
         leaderboard = [];
         recentTimes = [];
-        try { localStorage.removeItem('rashreflex_recent_' + currentUser.uid); } catch {}
+        sessionTimes = [];
+        badgeState = { pbCount: 0, unlocked: [], latest: '' };
+        try {
+          localStorage.removeItem('rashreflex_recent_' + currentUser.uid);
+          localStorage.removeItem('rashreflex_badges_' + currentUser.uid);
+        } catch {}
         renderSparkline();
+        renderBadgeUnlock();
+        updateGhostPb();
         if (leaderboardListFull) leaderboardListFull.innerHTML = '<li style="justify-content:center;color:var(--muted);">Be the first on the board.</li>';
         listenLeaderboard();
 
@@ -1352,6 +1505,15 @@ function initializeEventListeners() {
     });
   }
 
+  if (aimModeToggle) {
+    aimModeToggle.addEventListener('click', () => {
+      if (phase === 'waiting' || phase === 'go') return;
+      isAimMode = !isAimMode;
+      syncAimModeUi();
+      resetGameStage();
+    });
+  }
+
   const difficultyBtns = document.querySelectorAll('.difficulty-btn');
   if (difficultyBtns.length > 0) {
     difficultyBtns.forEach((btn) => {
@@ -1370,7 +1532,7 @@ function initializeEventListeners() {
 
   if (gameStage) {
     gameStage.addEventListener('click', (e) => {
-      if (e.target === gameButton) return;
+      if (e.target === gameButton || isAimMode) return;
       gameButton?.click();
     });
   }
@@ -1395,6 +1557,9 @@ onAuthStateChanged(auth, async (user) => {
     profile = null;
     isEditingProfile = false;
     leaderboard = [];
+    sessionTimes = [];
+    badgeState = { pbCount: 0, unlocked: [], latest: '' };
+    renderBadgeUnlock();
     clearWaitTimer();
     stopAllGameSounds();
     showView('auth');
