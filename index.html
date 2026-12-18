@@ -1,363 +1,62 @@
-
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5" />
-
-<!-- ============================================================
-     SEO: Page Title
-     Keep under 60 characters. Front-load the main keyword.
-     ============================================================ -->
-<title>Rash Reflex – Free Online Reaction Time Test & Speed Game</title>
-
-<!-- ============================================================
-     SEO: Meta Description
-     Keep under 160 characters. This is what shows in Google results.
-     ============================================================ -->
-<meta name="description" content="Test your reaction speed online — free reaction time game with a global leaderboard, daily challenges, and performance tiers. How fast are you?" />
-
-<!-- ============================================================
-     SEO: Keywords (minor signal but doesn't hurt)
-     ============================================================ -->
-<meta name="keywords" content="reaction time test, reaction speed game, reflex test, online reaction game, free reaction timer, global leaderboard, daily challenge" />
-
-<!-- ============================================================
-     SEO: Robots — tells Google to index the page and follow links
-     ============================================================ -->
-<meta name="robots" content="index, follow" />
-
-<!-- ============================================================
-     SEO: Canonical URL — prevents duplicate-content issues
-     ============================================================ -->
-<link rel="canonical" href="https://rashreflex.vercel.app/" />
-
-<!-- ============================================================
-     SEO: Author
-     ============================================================ -->
-<meta name="author" content="Rakesh" />
-
-<!-- ============================================================
-     Mobile & App Optimization
-     ============================================================ -->
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="Rash Reflex" />
-
-<!-- ============================================================
-     Open Graph — controls previews on Discord, WhatsApp,
-     Facebook, LinkedIn, Telegram, Slack, etc.
-     ============================================================ -->
-<meta property="og:type"        content="website" />
-<meta property="og:url"         content="https://rashreflex.vercel.app/" />
-<meta property="og:site_name"   content="Rash Reflex" />
-<meta property="og:title"       content="Rash Reflex – Free Online Reaction Time Test" />
-<meta property="og:description" content="How fast are your reflexes? Play free, compete on the global leaderboard, and take on daily challenges. No download needed." />
-<!-- 
-  og:image tip: Create a 1200×630 px preview image (e.g. in Canva) and
-  host it in your repo or on an image CDN. Replace the URL below.
-  Until then, the logo will be used as a fallback.
--->
-<meta property="og:image"       content="https://rashreflex.vercel.app/og-image.png" />
-<meta property="og:image:alt"   content="Rash Reflex – Reaction Time Game" />
-<meta property="og:image:width"  content="512" />
-<meta property="og:image:height" content="512" />
-<meta property="og:locale"      content="en_US" />
-
-<!-- ============================================================
-     Twitter / X Card — controls previews when shared on Twitter/X
-     summary_large_image shows a big image card (much more eye-catching)
-     ============================================================ -->
-<meta name="twitter:card"        content="summary_large_image" />
-<meta name="twitter:title"       content="Rash Reflex – Free Online Reaction Time Test" />
-<meta name="twitter:description" content="How fast are your reflexes? Free reaction game with global leaderboard & daily challenges. Play now 👉 rashreflex.vercel.app" />
-<meta name="twitter:image"       content="https://rashreflex.vercel.app/og-image.png" />
-<meta name="twitter:image:alt"   content="Rash Reflex – Reaction Time Game" />
-
-<!-- ============================================================
-     Theme color & favicon (unchanged)
-     ============================================================ -->
-<meta name="theme-color" content="#0b0f16" />
-<link rel="icon" type="image/x-icon" href="favicon.ico" />
-
-<!-- ============================================================
-     Performance Optimization - Preload Critical Resources
-     ============================================================ -->
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" as="style">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-<!-- ============================================================
-     Stylesheet with performance optimization
-     ============================================================ -->
-<link rel="stylesheet" href="styles.css" media="all" />
-</head>
-<body>
-<nav class="top-nav hidden" id="topNav">
-  <div class="nav-container">
-    <a href="#" id="navBrandClick" class="nav-brand-link" style="text-decoration:none;">
-      <div class="nav-brand">
-        <img class="brand-mark-mini brand-mark-gradient" src="logo.png" alt="Rash Reflex Logo" />
-        <span>Rash Reflex</span>
-      </div>
-    </a>
-    <ul class="nav-tabs">
-      <li><button class="nav-tab active" data-view="play" id="navPlay" type="button">PLAY</button></li>
-      <li><button class="nav-tab" data-view="leaderboard" id="navLeaderboard" type="button">LEADERBOARD</button></li>
-      <li><button class="nav-tab" data-view="stats" id="navStats" type="button">STATS</button></li>
-      <li><button class="nav-tab" data-view="profile" id="navProfile" type="button">PROFILE</button></li>
-      <li><button class="nav-tab" data-view="about" id="navAbout" type="button">ABOUT</button></li>
-    </ul>
-    <div class="nav-profile-pill" id="navProfilePill">—</div>
-  </div>
-</nav>
-
+<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b0d"><meta name="description" content="Test your reaction speed on Rash Reflex. Beat the signal, set a personal best, and climb the global leaderboard."><meta name="robots" content="index,follow"><meta name="author" content="Rakesh">
+<link rel="canonical" href="https://rashreflex.vercel.app/"><meta property="og:type" content="website"><meta property="og:url" content="https://rashreflex.vercel.app/"><meta property="og:site_name" content="Rash Reflex"><meta property="og:title" content="Rash Reflex — Trust your reflexes"><meta property="og:description" content="Wait for the signal. React instantly. Can you beat your own record?"><meta property="og:image" content="https://rashreflex.vercel.app/og-image.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Rash Reflex — Trust your reflexes"><meta name="twitter:image" content="https://rashreflex.vercel.app/og-image.png">
+<title>Rash Reflex — Reaction Time Test</title><link rel="icon" href="favicon.ico"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
+<body><div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+<nav class="top-nav hidden" id="topNav" aria-label="Main navigation"><div class="nav-container">
+<a class="nav-brand-link" href="#" id="navBrandClick" aria-label="Rash Reflex home"><span class="brand-symbol" aria-hidden="true"><span></span><span></span><span></span></span><span class="brand-name">RASH<span>REFLEX</span></span></a>
+<div class="nav-tabs" role="tablist" aria-label="App sections"><button class="nav-tab active" data-view="play" id="navPlay" type="button">Play</button><button class="nav-tab" data-view="leaderboard" id="navLeaderboard" type="button">Leaderboard</button><button class="nav-tab" data-view="stats" id="navStats" type="button">Stats</button><button class="nav-tab" data-view="profile" id="navProfile" type="button">Profile</button><button class="nav-tab" data-view="about" id="navAbout" type="button">How to play</button></div>
+<div class="nav-user"><span class="online-dot"></span><span id="navProfilePill">Player</span></div></div></nav>
 <main class="app-shell">
-  <section class="hero-card" id="authView">
-    <div class="brand-row">
-      <img class="brand-mark" src="logo.png" alt="Rash Reflex Logo" />
-      <div>
-        <p class="eyebrow">Reaction test</p>
-        <h1>Rash Reflex</h1>
-      </div>
-    </div>
-    <div class="hero-copy">
-      <h2>Choose Your Nickname</h2>
-    </div>
-    <form id="nicknameForm" class="auth-form">
-      <label>
-        <span>Nickname</span>
-        <input id="nicknameInput" type="text" placeholder="RashFlash" maxlength="20" required />
-      </label>
-      <label>
-        <span>Choose Your Color</span>
-        <div class="color-picker-grid">
-          <button type="button" class="color-btn" data-color="#E8B923" title="Mustard Yellow" style="background-color:#E8B923;"></button>
-          <button type="button" class="color-btn" data-color="#0a1f3b" title="Navy Blue" style="background-color:#0a1f3b;"></button>
-          <button type="button" class="color-btn" data-color="#FFB6D9" title="Blush Pink" style="background-color:#FFB6D9;"></button>
-          <button type="button" class="color-btn" data-color="#0B6623" title="Forest Green" style="background-color:#0B6623;"></button>
-          <button type="button" class="color-btn" data-color="#F5F5F5" title="Crisp White" style="background-color:#F5F5F5; border: 2px solid var(--line);"></button>
-        </div>
-        <input id="nicknameColor" type="hidden" value="#E8B923" required />
-      </label>
-      <button type="submit" class="primary-btn">Start Playing</button>
-    </form>
-    <p id="authStatus" class="status-line">—</p>
-  </section>
+<section class="entry-view" id="authView"><div class="entry-layout">
+<div class="entry-story"><div class="entry-brand"><span class="brand-symbol brand-symbol-large"><span></span><span></span><span></span></span><span class="brand-name">RASH<span>REFLEX</span></span></div>
+<div class="entry-copy"><p class="eyebrow"><span class="eyebrow-line"></span> HUMAN REACTION TEST</p><h1>One signal.<br><span>One split second.</span></h1><p class="entry-description">Your focus versus the clock. Wait for green, react as fast as you can, and build a run worth remembering.</p></div>
+<div class="entry-proof"><div><strong>01</strong><span>Wait for green</span></div><div><strong>02</strong><span>React instantly</span></div><div><strong>03</strong><span>Beat your best</span></div></div><div class="entry-watermark">RR / 01</div></div>
+<div class="identity-panel"><div class="panel-topline"><span>PLAYER SETUP</span><span class="step-count">01 <i>/ 01</i></span></div>
+<div class="identity-heading"><p class="eyebrow">YOUR IDENTITY</p><h2 id="entryHeading">Make your mark.</h2><p id="entryCopy">Choose a nickname and a color. Your scores will follow this player profile.</p></div>
+<form id="nicknameForm" class="auth-form"><label class="field-label" for="nicknameInput">PLAYER NAME</label><div class="input-wrap"><span class="input-prefix">@</span><input id="nicknameInput" name="nickname" type="text" placeholder="Your nickname" maxlength="20" minlength="2" autocomplete="nickname" required><span class="input-limit">20</span></div>
+<label class="field-label color-field-label">PLAYER COLOR</label><div class="color-picker-grid" role="group" aria-label="Choose player color"><button type="button" class="color-btn active" data-color="#D7FF45" title="Signal lime" aria-label="Signal lime"></button><button type="button" class="color-btn" data-color="#67D9FF" title="Electric blue" aria-label="Electric blue"></button><button type="button" class="color-btn" data-color="#FF8C70" title="Coral" aria-label="Coral"></button><button type="button" class="color-btn" data-color="#C3A5FF" title="Violet" aria-label="Violet"></button><button type="button" class="color-btn" data-color="#F4F1E8" title="Chalk" aria-label="Chalk"></button></div><input id="nicknameColor" type="hidden" value="#D7FF45" required>
+<button class="primary-btn entry-submit" type="submit"><span>Enter the arena</span><span>↗</span></button><button class="text-btn hidden" id="cancelProfileEdit" type="button">Cancel profile edit</button></form>
+<p class="status-line" id="authStatus" role="status" aria-live="polite">Enter a nickname to begin.</p><div class="privacy-note"><span class="privacy-lock">◇</span><span>No password needed. Your player profile and scores sync securely.</span></div></div></div></section>
 
-  <section class="game-layout hidden" id="playView">
-    <div class="game-card">
-      <div class="game-header">
-        <div class="difficulty-selector" id="difficultySelector">
-          <button class="difficulty-btn active" data-difficulty="easy" type="button">EASY</button>
-          <button class="difficulty-btn" data-difficulty="medium" type="button">MEDIUM</button>
-          <button class="difficulty-btn" data-difficulty="hard" type="button">HARD</button>
-        </div>
-        <div class="combo-display" id="comboDisplay">
-          <span class="combo-label">COMBO</span>
-          <span class="combo-value" id="comboValue">0</span>
-        </div>
-      </div>
+<section class="game-layout hidden" id="playView"><div class="page-intro play-intro"><div><p class="eyebrow"><span class="eyebrow-line"></span> THE MAIN EVENT</p><h1>Trust your <span>reflexes.</span></h1><p class="page-subtitle">Stay sharp. The signal won't wait for you.</p></div><div class="live-tag"><span class="live-pulse"></span> READY WHEN YOU ARE</div></div>
+<div class="game-toolbar"><div class="difficulty-control" id="difficultySelector" aria-label="Difficulty"><span class="control-caption">DIFFICULTY</span><button class="difficulty-btn active" data-difficulty="easy" type="button">Easy</button><button class="difficulty-btn" data-difficulty="medium" type="button">Medium</button><button class="difficulty-btn" data-difficulty="hard" type="button">Hard</button></div>
+<div class="combo-display" id="comboDisplay"><span class="combo-icon">✳</span><span class="combo-copy"><span class="combo-label">CURRENT STREAK</span><strong class="combo-value" id="comboValue">0</strong></span></div></div>
+<div class="game-card"><div class="game-card-top"><span class="game-card-label"><span class="live-pulse"></span> REACTION TEST</span><span class="game-card-hint">TAP ANYWHERE ON THE TARGET</span></div>
+<div class="game-stage idle" id="gameStage"><div class="stage-grid" aria-hidden="true"></div><div class="stage-copy" id="stageCopy"><span class="stage-index">READY / 01</span><h3>Wait for the signal.</h3><p>Tap to begin. Don't move until the target turns green.</p></div><button id="gameButton" class="stage-button" type="button" aria-label="Start or respond to the reaction test">Start round</button><div class="too-slow-indicator hidden" id="tooSlowIndicator">TOO SLOW</div><span class="stage-corner stage-corner-tl"></span><span class="stage-corner stage-corner-br"></span></div>
+<div class="pressure-track" aria-label="Signal timing"><div class="pressure-fill" id="pressureFill"></div></div><div class="game-card-bottom"><span>NO FALSE STARTS</span><span>REACTION WINDOW <strong>600 MS</strong></span></div></div>
+<div class="feedback-zone hidden" id="feedbackZone" aria-live="polite"><div class="feedback-heading"><span class="feedback-kicker">ROUND COMPLETE</span><span class="feedback-status">SCORE RECORDED</span></div><div class="feedback-main" id="feedbackMain">—</div><div class="feedback-sub" id="feedbackSub">—</div><button class="primary-btn feedback-again-btn" id="feedbackAgainBtn" type="button"><span>Run it back</span><span>↻</span></button></div>
+<div class="game-lower-grid"><div class="record-card"><div class="record-item"><span class="record-label">LAST REACTION</span><strong id="lastResult">—</strong></div><div class="record-divider"></div><div class="record-item"><span class="record-label">PERSONAL BEST</span><strong id="bestResult">—</strong></div><span class="record-mark">RR</span></div>
+<div class="daily-challenge-card hidden" id="dailyChallengeCard"><div class="daily-topline"><span class="eyebrow">TODAY'S CHALLENGE</span><span class="daily-symbol">✦</span></div><div class="daily-main"><strong id="dcTarget">—</strong><span>to complete the challenge</span></div><div class="daily-bottom"><span id="dcCompletions" class="dc-completions">—</span><span id="dcStatus" class="dc-status dc-active">ACTIVE</span></div></div></div></section>
 
-      <div class="game-stage idle" id="gameStage">
-        <div class="stage-copy" id="stageCopy">
-          <h3>Click to get started</h3>
-          <p>Wait for the screen to turn green. Click too early and you will have to restart.</p>
-        </div>
-        <button id="gameButton" class="stage-button" type="button">Click to get started</button>
-        <div class="too-slow-indicator hidden" id="tooSlowIndicator">TOO SLOW</div>
-      </div>
+<section class="view-section hidden" id="leaderboardView"><div class="page-intro"><div><p class="eyebrow"><span class="eyebrow-line"></span> THE GLOBAL BOARD</p><h1>Fast is <span>relative.</span></h1><p class="page-subtitle">Every millisecond earns its place.</p></div><div class="live-tag"><span class="live-pulse"></span> LIVE RANKINGS</div></div>
+<div class="leaderboard-feature"><div class="feature-top"><span>FASTEST ON THE BOARD</span><span class="feature-star">✳</span></div><div class="feature-main"><div><span class="feature-position">#01 / CURRENT LEADER</span><strong id="leaderNickFull">Waiting for a record</strong></div><strong class="feature-time" id="leaderTimeFull">—</strong></div></div>
+<div class="leaderboard-me" id="leaderboardMe"><div><span class="eyebrow">YOUR POSITION</span><strong id="leaderRankMine">—</strong></div><div><span class="eyebrow">PLAYER</span><strong id="leaderNameMine">—</strong></div><div><span class="eyebrow">PERSONAL BEST</span><strong id="leaderTimeMine">—</strong></div></div>
+<div class="section-heading"><div><h2>Top players</h2><p>Ranked by their fastest successful reaction.</p></div><span class="section-count">GLOBAL / 01</span></div><ol id="leaderboardListFull" class="leaderboard-list-full" aria-live="polite"><li class="state-row">Loading the leaderboard…</li></ol></section>
 
-      <div class="pressure-bar">
-        <div class="pressure-fill" id="pressureFill"></div>
-      </div>
+<section class="view-section hidden" id="statsView"><div class="page-intro"><div><p class="eyebrow"><span class="eyebrow-line"></span> YOUR DATA</p><h1>Progress, <span>measured.</span></h1><p class="page-subtitle">Every round tells you something.</p></div></div>
+<div class="stats-grid">
+<article class="stats-card stats-card-feature"><span class="stats-label">PERSONAL BEST</span><strong class="stats-value" id="statsBestTime">—</strong><span class="stats-foot">Your fastest successful reaction</span><span class="stat-index">01</span></article>
+<article class="stats-card"><span class="stats-label">AVERAGE REACTION</span><strong class="stats-value" id="statsAvgTime">—</strong><span class="stats-foot">Average across successful rounds</span><span class="stat-index">02</span></article>
+<article class="stats-card"><span class="stats-label">LAST ATTEMPT</span><strong class="stats-value" id="statsWorstTime">—</strong><span class="stats-foot">Most recent successful round</span><span class="stat-index">03</span></article>
+<article class="stats-card"><span class="stats-label">TOTAL ATTEMPTS</span><strong class="stats-value" id="statsAttempts">—</strong><span class="stats-foot">Successful rounds saved</span><span class="stat-index">04</span></article>
+<article class="stats-card"><span class="stats-label">GLOBAL RANK</span><strong class="stats-value" id="statsRank">—</strong><span class="stats-foot">Based on your personal best</span><span class="stat-index">05</span></article>
+<article class="stats-card stats-tier-card"><span class="stats-label">CURRENT TIER</span><strong class="stats-value tier-value" id="statsTier">—</strong><span class="stats-foot">Your current performance class</span><span class="stat-index">06</span></article></div>
+<article class="sparkline-card" id="sparklineCard"><div class="card-heading"><div><span class="eyebrow">RECENT PERFORMANCE</span><h2>Your momentum.</h2></div><span class="chart-note">LAST 20 ROUNDS</span></div><div id="sparklineContainer" class="sparkline-container"><p class="sparkline-empty">Play a few rounds to see your trend.</p></div></article>
+<div class="reset-panel"><div><strong>Clear performance data</strong><p>Remove your scores from the leaderboard and reset your stats. Your nickname and player profile stay intact.</p></div><button class="danger-btn reset-stats-btn" id="resetStatsBtn" type="button">Reset stats <span>↗</span></button></div></section>
 
-      <div class="feedback-zone hidden" id="feedbackZone">
-        <div class="feedback-main" id="feedbackMain">—</div>
-        <div class="feedback-sub" id="feedbackSub">—</div>
-        <button class="primary-btn feedback-again-btn" id="feedbackAgainBtn" type="button">Try again</button>
-      </div>
+<section class="view-section hidden" id="profileView"><div class="page-intro"><div><p class="eyebrow"><span class="eyebrow-line"></span> PLAYER CARD</p><h1>Your <span>identity.</span></h1><p class="page-subtitle">The name behind every millisecond.</p></div><button class="secondary-btn" id="profileEditBtn" type="button">Edit profile <span>↗</span></button></div>
+<article class="profile-card"><div class="profile-card-art"><span class="profile-art-mark">RR</span><span class="profile-art-caption">RASH REFLEX / PLAYER ID</span></div><div class="profile-main"><div class="profile-avatar" id="profileNicknameColorPreview" aria-hidden="true"><span>R</span></div><div class="profile-name-block"><span class="eyebrow">PLAYER NAME</span><strong id="profileNickname">—</strong></div><div class="profile-tier-block"><span class="eyebrow">CURRENT TIER</span><strong id="profileTier">—</strong></div></div><div class="profile-card-footer"><span><i class="online-dot"></i> ACTIVE PLAYER</span><span>YOUR SCORES SYNC AUTOMATICALLY</span></div></article>
+<div class="profile-note"><span class="note-symbol">✳</span><p>Your player identity is linked to your browser's anonymous Firebase session. Keep using this browser to continue with the same profile.</p></div></section>
 
-      <div class="result-row">
-        <div>
-          <span class="result-label">Last run</span>
-          <strong id="lastResult">—</strong>
-        </div>
-        <div>
-          <span class="result-label">Best run</span>
-          <strong id="bestResult">—</strong>
-        </div>
-      </div>
-
-      <div id="dailyChallengeCard" class="daily-challenge-card hidden">
-        <div class="dc-inner">
-          <div class="dc-left">
-            <span class="dc-eyebrow">Daily Challenge</span>
-            <span class="dc-target" id="dcTarget">—</span>
-          </div>
-          <div class="dc-right">
-            <span id="dcCompletions" class="dc-completions">—</span>
-            <span id="dcStatus" class="dc-status dc-active">ACTIVE</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="view-section hidden" id="leaderboardView">
-    <div class="page-header">
-      <h2>Leaderboard</h2>
-      <p class="subtitle">Top reaction times from all players</p>
-    </div>
-    <ol id="leaderboardListFull" class="leaderboard-list-full"></ol>
-  </section>
-
-  <section class="view-section hidden" id="statsView">
-    <div class="page-header">
-      <h2>Your Statistics</h2>
-      <p class="subtitle">Performance breakdown and insights</p>
-    </div>
-    <div class="stats-grid">
-      <div class="stats-card">
-        <span class="stats-label">Best Time</span>
-        <strong class="stats-value" id="statsBestTime">—</strong>
-      </div>
-      <div class="stats-card">
-        <span class="stats-label">Average Time</span>
-        <strong class="stats-value" id="statsAvgTime">—</strong>
-      </div>
-      <div class="stats-card">
-        <span class="stats-label">Slowest Time</span>
-        <strong class="stats-value" id="statsWorstTime">—</strong>
-      </div>
-      <div class="stats-card">
-        <span class="stats-label">Total Attempts</span>
-        <strong class="stats-value" id="statsAttempts">—</strong>
-      </div>
-      <div class="stats-card highlight">
-        <span class="stats-label">Your Rank</span>
-        <strong class="stats-value" id="statsRank">—</strong>
-      </div>
-      <div class="stats-card stats-tier-card">
-        <span class="stats-label">Tier</span>
-        <strong class="stats-value" id="statsTier">—</strong>
-      </div>
-    </div>
-    <div class="sparkline-card" id="sparklineCard">
-      <span class="sparkline-card-label">Recent Rounds</span>
-      <div id="sparklineContainer" class="sparkline-container">
-        <p class="sparkline-empty">Play a few rounds to see your trend.</p>
-      </div>
-    </div>
-    <button class="primary-btn reset-stats-btn" id="resetStatsBtn" type="button">Reset Stats</button>
-  </section>
-
-  <section class="view-section hidden" id="profileView">
-    <div class="page-header">
-      <h2>Profile</h2>
-      <p class="subtitle">Manage your account</p>
-    </div>
-    <div class="profile-card">
-      <div class="profile-info">
-        <div class="profile-item">
-          <span class="profile-label">Nickname</span>
-          <div style="display:flex;align-items:center;gap:12px;">
-            <strong id="profileNickname">—</strong>
-            <div id="profileNicknameColorPreview" style="width:32px;height:32px;border-radius:8px;border:1px solid var(--line);"></div>
-          </div>
-        </div>
-        <div class="profile-item">
-          <span class="profile-label">Rank Tier</span>
-          <strong id="profileTier" style="font-size:1.1rem;">—</strong>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="view-section hidden" id="aboutView">
-    <div class="page-header">
-      <h2>How to Play</h2>
-      <p class="subtitle">Master the art of reaction speed</p>
-    </div>
-    <div class="about-card">
-      <div class="about-section">
-        <h3>Rules</h3>
-        <ol class="rules-list">
-          <li><strong>Start a Round:</strong> Click the start button to begin.</li>
-          <li><strong>Wait for Green:</strong> The screen turns red first, then green at a random time.</li>
-          <li><strong>React Fast:</strong> Click as soon as the screen becomes green. Milliseconds matter.</li>
-          <li><strong>Do Not Click Early:</strong> If you click while it is still red, the round restarts.</li>
-          <li><strong>Track Progress:</strong> Your best time and rank stay saved to your account.</li>
-        </ol>
-      </div>
-      <div class="about-section">
-        <h3>Performance Tiers</h3>
-        <div class="tier-grid">
-          <div class="tier-card">
-            <div class="tier-emoji">🐐</div>
-            <div class="tier-text">
-              <strong>GOAT LEVEL</strong>
-              <p>Under 100 ms</p>
-            </div>
-          </div>
-          <div class="tier-card">
-            <div class="tier-emoji">⚡</div>
-            <div class="tier-text">
-              <strong>INSANE</strong>
-              <p>100–200 ms</p>
-            </div>
-          </div>
-          <div class="tier-card">
-            <div class="tier-emoji">✓</div>
-            <div class="tier-text">
-              <strong>GOOD</strong>
-              <p>200–300 ms</p>
-            </div>
-          </div>
-          <div class="tier-card">
-            <div class="tier-emoji">🐢</div>
-            <div class="tier-text">
-              <strong>SLOW</strong>
-              <p>Above 700 ms</p>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="about-section">
-        <h3>Compete & Track</h3>
-        <p>Your best reaction time is saved in Firebase and shown on the leaderboard. Try to beat your own record and climb the rankings with cleaner, faster clicks.</p>
-      </div>
-      <div class="about-section">
-        <h3>Privacy</h3>
-        <p>Your nickname and scores are stored in Firebase so your progress can sync across sessions and support the leaderboard.</p>
-      </div>
-    </div>
-  </section>
+<section class="view-section hidden" id="aboutView"><div class="page-intro"><div><p class="eyebrow"><span class="eyebrow-line"></span> THE RULES</p><h1>Simple rules.<br><span>Sharp execution.</span></h1><p class="page-subtitle">The only thing between you and a new best is timing.</p></div></div>
+<div class="rules-grid"><article class="rule-card"><span class="rule-number">01</span><span class="rule-icon">◷</span><h2>Start the round</h2><p>Press the target to begin. The screen turns red while the game prepares the signal.</p></article><article class="rule-card"><span class="rule-number">02</span><span class="rule-icon">◉</span><h2>Wait for green</h2><p>Stay still and keep your attention on the target. The green signal appears after a random delay.</p></article><article class="rule-card"><span class="rule-number">03</span><span class="rule-icon">↯</span><h2>React instantly</h2><p>Tap as soon as the target turns green. Your reaction is measured in milliseconds.</p></article><article class="rule-card"><span class="rule-number">04</span><span class="rule-icon">×</span><h2>Avoid false starts</h2><p>Tap while the target is red and the round ends. Wait for the actual signal, not a fake cue.</p></article></div>
+<div class="tier-guide"><div class="section-heading"><div><span class="eyebrow">PERFORMANCE SCALE</span><h2>Find your tier.</h2></div></div><div class="tier-grid"><div class="tier-card"><span>01 / ELITE</span><strong>RASH ELITE</strong><p>Under 150 ms</p></div><div class="tier-card"><span>02 / DIAMOND</span><strong>DIAMOND REFLEX</strong><p>150–199 ms</p></div><div class="tier-card"><span>03 / PLATINUM</span><strong>PLATINUM STRIKE</strong><p>200–249 ms</p></div><div class="tier-card"><span>04 / GOLD</span><strong>GOLD FLASH</strong><p>250–349 ms</p></div><div class="tier-card"><span>05 / SILVER</span><strong>SILVER SNAP</strong><p>350–499 ms</p></div><div class="tier-card"><span>06 / COPPER</span><strong>COPPER NERVE</strong><p>500–699 ms</p></div><div class="tier-card"><span>07 / IRON</span><strong>IRON REFLEX</strong><p>700 ms and above</p></div></div></div>
+<div class="about-footer"><span class="brand-name">RASH<span>REFLEX</span></span><p>Built for the moment between the signal and your response.</p></div></section>
 </main>
-
-<footer class="app-footer">
-  <p class="footer-credit">Made by Rakesh <a href="https://discord.com/users/1276957718636265556" target="_blank" rel="noopener noreferrer" class="discord-link">Discord↗</a></p>
-</footer>
-
-<div id="dcToast" class="dc-toast hidden">
-  <span class="dc-toast-icon">⚡</span>
-  <span class="dc-toast-text">Daily Challenge Complete!</span>
-</div>
-
-<div id="failFlash" class="fail-flash-overlay"></div>
-<div id="pbFlash" class="pb-flash-overlay"></div>
-
-<div id="tierPromotion" class="tier-promotion-overlay hidden">
-  <div class="tier-promotion-card">
-    <div class="tier-promotion-eyebrow">RANK UP</div>
-    <div class="tier-promo-badge" id="tierPromotionName">GOLD FLASH</div>
-    <div class="tier-promo-desc" id="tierPromotionDesc">Sharp and consistent.</div>
-    <div class="tier-promo-threshold" id="tierPromotionThreshold"></div>
-    <button class="primary-btn tier-promo-close" id="tierPromotionClose" type="button">Continue</button>
-  </div>
-</div>
-
-<script type="module" src="app.js"></script>
-</body>
-</html>
+<footer class="app-footer"><span>RASH REFLEX <i> / </i> REACTION TEST</span><span>MADE BY <strong>RAKESH</strong> · <a href="https://discord.com/users/1276957718636265556" target="_blank" rel="noopener noreferrer">DISCORD ↗</a></span></footer>
+<div class="dc-toast hidden" id="dcToast"><span class="dc-toast-icon">✦</span><span class="dc-toast-text">Daily challenge complete!</span></div><div id="failFlash" class="fail-flash-overlay" aria-hidden="true"></div><div id="pbFlash" class="pb-flash-overlay" aria-hidden="true"></div>
+<div id="tierPromotion" class="tier-promotion-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="tierPromotionName"><div class="tier-promotion-card"><span class="tier-promotion-eyebrow">RANK UPGRADE</span><strong class="tier-promo-badge" id="tierPromotionName">GOLD FLASH</strong><p class="tier-promo-desc" id="tierPromotionDesc">Sharp and consistent.</p><span class="tier-promo-threshold" id="tierPromotionThreshold"></span><button class="primary-btn tier-promo-close" id="tierPromotionClose" type="button">Continue <span>↗</span></button></div></div>
+<script type="module" src="app.js"></script></body></html>

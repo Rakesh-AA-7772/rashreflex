@@ -89,6 +89,7 @@ let comboCount = 0;
 let sessionHighestCombo = 0;
 let dailyChallenge = null;
 let recentTimes = [];
+let isEditingProfile = false;
 
 let waitingSound = null;
 let greenClickSound = null;
@@ -616,7 +617,7 @@ async function syncLeaderboardDoc(timeMs, kind = 'score') {
 
   const prevBest = typeof profile.bestTimeMs === 'number' ? profile.bestTimeMs : null;
   const newBest = prevBest === null ? timeMs : Math.min(prevBest, timeMs);
-  const attempts = (profile.attempts ?? 0) + 1;
+  const attempts = profile.attempts ?? 1;
   const prevAvg = typeof profile.averageTimeMs === 'number' ? profile.averageTimeMs : null;
   const newAvg = prevAvg === null ? timeMs : (prevAvg * (attempts - 1) + timeMs) / attempts;
 
@@ -654,72 +655,47 @@ async function saveNickname(rawNickname, rawColor) {
   }
 }
 
-function renderLeaderboard(rows) {
-  const safeRows = rows.filter((row) => typeof row.bestTimeMs === 'number' && row.bestTimeMs > 0);
-  leaderboard = safeRows;
-
-  if (leaderboardListFull) leaderboardListFull.innerHTML = '';
-
-  if (!safeRows.length) {
-    if (leaderNickFull) leaderNickFull.textContent = 'No scores yet';
-    if (leaderTimeFull) leaderTimeFull.textContent = '—';
-    const empty = '<li style="justify-content:center;color:var(--muted);">Be the first on the board.</li>';
-    if (leaderboardListFull) leaderboardListFull.innerHTML = empty;
-    return;
-  }
-
-  const first = safeRows[0];
-  if (leaderNickFull) leaderNickFull.textContent = first.nickname || 'Anonymous';
-  if (leaderNickFull && first.nicknameColor) leaderNickFull.style.color = first.nicknameColor;
-  if (leaderTimeFull) leaderTimeFull.textContent = formatMs(first.bestTimeMs);
-
-  safeRows.forEach((row, index) => {
-    const li = document.createElement('li');
-    const nickColor = row.nicknameColor || '#e8edf5';
-    const avgTime = row.averageTimeMs || row.bestTimeMs;
-    const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : '';
-    const rankDisplay = index < 3 ? `#${index + 1}` : `${index + 1}`;
-    li.innerHTML = `
-      <div class="lb-left">
-        <div class="rank ${rankClass}">${rankDisplay}</div>
-        <div class="nick" style="color:${nickColor};">${row.nickname || 'Anonymous'}${row.dailyChallengeDate === getTodayDateStr() ? ' <span class="lb-daily-badge" title="Completed today\'s challenge">⚡</span>' : ''}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-        <div class="time"><span style="color:var(--muted);font-size:0.8rem;">Best: </span>${formatMs(row.bestTimeMs)}</div>
-        <div class="time"><span style="color:var(--muted);font-size:0.8rem;">Avg: </span>${formatMs(avgTime)}</div>
-      </div>
-    `;
-    if (leaderboardListFull) leaderboardListFull.appendChild(li);
-  });
+function safePlayerColor(value) {
+  return /^#[0-9a-f]{6}$/i.test(String(value || '')) ? value : '#D7FF45';
 }
-
+function createLeaderboardRow(row, index) {
+  const li = document.createElement('li');
+  const isYou = Boolean(currentUser && row.id === currentUser.uid);
+  li.className = 'leaderboard-row' + (index === 0 ? ' top-rank-1' : '') + (isYou ? ' is-you' : '');
+  const left = document.createElement('div'); left.className = 'lb-left';
+  const rank = document.createElement('span'); rank.className = 'rank' + (index < 3 ? ' rank-' + (index + 1) : ''); rank.textContent = '#' + (index + 1);
+  const nickname = document.createElement('span'); nickname.className = 'nick'; nickname.style.color = safePlayerColor(row.nicknameColor); nickname.textContent = row.nickname || 'Anonymous';
+  if (row.dailyChallengeDate === getTodayDateStr()) { const badge = document.createElement('span'); badge.className = 'lb-daily-badge'; badge.title = "Completed today's challenge"; badge.textContent = '✦'; nickname.appendChild(badge); }
+  if (isYou) { const you = document.createElement('span'); you.className = 'lb-you-tag'; you.textContent = 'YOU'; nickname.appendChild(you); }
+  left.append(rank, nickname);
+  const right = document.createElement('div'); right.className = 'lb-right';
+  const best = document.createElement('div'); best.className = 'lb-metric'; const bestLabel = document.createElement('span'); bestLabel.textContent = 'BEST'; const bestValue = document.createElement('strong'); bestValue.textContent = formatMs(row.bestTimeMs); best.append(bestLabel, bestValue);
+  const average = document.createElement('div'); average.className = 'lb-metric'; const avgLabel = document.createElement('span'); avgLabel.textContent = 'AVERAGE'; const avgValue = document.createElement('strong'); avgValue.textContent = formatMs(row.averageTimeMs || row.bestTimeMs); average.append(avgLabel, avgValue);
+  right.append(best, average); li.append(left, right); return li;
+}
+function updatePersonalLeaderboardPosition() {
+  const index = currentUser ? leaderboard.findIndex((row) => row.id === currentUser.uid) : -1;
+  const mine = index >= 0 ? leaderboard[index] : null;
+  const rankEl = document.getElementById('leaderRankMine'), nameEl = document.getElementById('leaderNameMine'), timeEl = document.getElementById('leaderTimeMine');
+  if (rankEl) rankEl.textContent = mine ? '#' + (index + 1) + ' / ' + leaderboard.length : 'UNRANKED';
+  if (nameEl) { nameEl.textContent = mine?.nickname || profile?.nickname || 'Play a round to appear'; nameEl.style.color = safePlayerColor(mine?.nicknameColor || profile?.nicknameColor); }
+  if (timeEl) timeEl.textContent = mine ? formatMs(mine.bestTimeMs) : '—';
+  if (leaderNickFull) { leaderNickFull.textContent = leaderboard[0]?.nickname || 'Waiting for a record'; leaderNickFull.style.color = safePlayerColor(leaderboard[0]?.nicknameColor); }
+  if (leaderTimeFull) leaderTimeFull.textContent = leaderboard[0] ? formatMs(leaderboard[0].bestTimeMs) : '—';
+}
+function renderLeaderboard(rows) {
+  leaderboard = rows.filter((row) => typeof row.bestTimeMs === 'number' && Number.isFinite(row.bestTimeMs) && row.bestTimeMs > 0).sort((a,b) => a.bestTimeMs-b.bestTimeMs);
+  updatePersonalLeaderboardPosition();
+  renderLeaderboardFullFromMemory();
+}
 function renderLeaderboardFullFromMemory() {
   if (!leaderboardListFull) return;
-
-  leaderboardListFull.innerHTML = '';
-  if (!leaderboard.length) {
-    leaderboardListFull.innerHTML = '<li style="justify-content:center;color:var(--muted);">Be the first on the board.</li>';
-    return;
-  }
-
-  leaderboard.forEach((row, index) => {
-    const li = document.createElement('li');
-    const nickColor = row.nicknameColor || '#e8edf5';
-    const avgTime = row.averageTimeMs || row.bestTimeMs;
-    const rankClass = index === 0 ? 'rank-1' : index === 1 ? 'rank-2' : index === 2 ? 'rank-3' : '';
-    const rankDisplay = index < 3 ? `#${index + 1}` : `${index + 1}`;
-    li.innerHTML = `
-      <div class="lb-left">
-        <div class="rank ${rankClass}">${rankDisplay}</div>
-        <div class="nick" style="color:${nickColor};">${row.nickname || 'Anonymous'}${row.dailyChallengeDate === getTodayDateStr() ? ' <span class="lb-daily-badge" title="Completed today\'s challenge">⚡</span>' : ''}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
-        <div class="time"><span style="color:var(--muted);font-size:0.8rem;">Best: </span>${formatMs(row.bestTimeMs)}</div>
-        <div class="time"><span style="color:var(--muted);font-size:0.8rem;">Avg: </span>${formatMs(avgTime)}</div>
-      </div>
-    `;
-    leaderboardListFull.appendChild(li);
-  });
+  leaderboardListFull.replaceChildren();
+  if (!leaderboard.length) { const empty = document.createElement('li'); empty.className = 'state-row'; empty.textContent = 'No scores yet. Play a round and claim the first spot.'; leaderboardListFull.appendChild(empty); updatePersonalLeaderboardPosition(); return; }
+  leaderboard.slice(0,50).forEach((row,index) => leaderboardListFull.appendChild(createLeaderboardRow(row,index)));
+  const ownIndex = currentUser ? leaderboard.findIndex((row) => row.id === currentUser.uid) : -1;
+  if (ownIndex >= 50) { const divider = document.createElement('li'); divider.className = 'leaderboard-more'; divider.textContent = 'YOUR PLACE'; leaderboardListFull.appendChild(divider); leaderboardListFull.appendChild(createLeaderboardRow(leaderboard[ownIndex],ownIndex)); }
+  updatePersonalLeaderboardPosition();
 }
 
 function listenLeaderboard() {
@@ -727,8 +703,7 @@ function listenLeaderboard() {
 
   const leaderboardQuery = query(
     collection(db, 'leaderboard'),
-    orderBy('bestTimeMs', 'asc'),
-    limit(10)
+    orderBy('bestTimeMs', 'asc')
   );
 
   leaderboardUnsub = onSnapshot(
@@ -747,35 +722,20 @@ function listenLeaderboard() {
 
 async function updateStats() {
   if (!currentUser || !profile) return;
-
   const ref = doc(db, 'leaderboard', currentUser.uid);
   const snap = await getDoc(ref);
   const data = snap.exists() ? snap.data() : null;
-
   const bestTime = data?.bestTimeMs ?? profile.bestTimeMs ?? null;
   const lastTime = data?.lastTimeMs ?? profile.lastTimeMs ?? null;
-  const attempts = data?.attempts ?? profile.attempts ?? 0;
-
+  const attempts = profile.attempts ?? data?.attempts ?? 0;
+  const averageTime = data?.averageTimeMs ?? profile.averageTimeMs ??
+    (typeof bestTime === 'number' && typeof lastTime === 'number' ? (bestTime + lastTime) / 2 : bestTime);
   if (statsBestTime) statsBestTime.textContent = formatMs(bestTime);
   if (statsWorstTime) statsWorstTime.textContent = formatMs(lastTime);
   if (statsAttempts) statsAttempts.textContent = String(attempts);
-
+  if (statsAvgTime) statsAvgTime.textContent = formatMs(averageTime);
   applyTierToElement(document.getElementById('statsTier'), getTier(bestTime));
-
-  if (typeof bestTime === 'number' && leaderboard.length) {
-    const rank = leaderboard.findIndex((row) => row.id === currentUser.uid) + 1;
-    if (statsRank) statsRank.textContent = rank > 0 ? `#${rank} of ${leaderboard.length}` : '—';
-  } else if (statsRank) {
-    statsRank.textContent = '—';
-  }
-
-  if (typeof bestTime === 'number' && typeof lastTime === 'number') {
-    if (statsAvgTime) statsAvgTime.textContent = formatMs((bestTime + lastTime) / 2);
-  } else if (typeof bestTime === 'number') {
-    if (statsAvgTime) statsAvgTime.textContent = formatMs(bestTime);
-  } else if (statsAvgTime) {
-    statsAvgTime.textContent = '—';
-  }
+  if (statsRank) { const rank = leaderboard.findIndex((row) => row.id === currentUser.uid) + 1; statsRank.textContent = typeof bestTime === 'number' && rank > 0 ? '#' + rank + ' of ' + leaderboard.length : '—'; }
 }
 
 async function updateProfileView() {
@@ -783,12 +743,18 @@ async function updateProfileView() {
 
   if (profileNickname) profileNickname.textContent = profile.nickname || '—';
   if (profileNickname && profile.nicknameColor) profileNickname.style.color = profile.nicknameColor;
-  if (profileNicknameColorPreview) profileNicknameColorPreview.style.backgroundColor = profile.nicknameColor || '#E8B923';
+  if (profileNicknameColorPreview) {
+    profileNicknameColorPreview.style.backgroundColor = safePlayerColor(profile.nicknameColor);
+    const initial = document.createElement('span');
+    initial.textContent = String(profile.nickname || 'R').trim().charAt(0).toUpperCase() || 'R';
+    profileNicknameColorPreview.replaceChildren(initial);
+  }
 
   applyTierToElement(document.getElementById('profileTier'), getTier(profile.bestTimeMs ?? null));
 
   if (navProfilePill) {
     navProfilePill.textContent = profile.nickname || currentUser.email || '—';
+    navProfilePill.style.color = safePlayerColor(profile.nicknameColor);
   }
 
   if (lastResult) lastResult.textContent = formatMs(profile.lastTimeMs ?? null);
@@ -1241,12 +1207,38 @@ function initializeEventListeners() {
     if (colorBtns[0]) colorBtns[0].classList.add('active');
   }
 
+  const profileEditBtn = $('profileEditBtn');
+  const cancelProfileEdit = $('cancelProfileEdit');
+  if (profileEditBtn) {
+    profileEditBtn.addEventListener('click', () => {
+      if (!profile) return;
+      isEditingProfile = true;
+      const heading = document.getElementById('entryHeading'), copy = document.getElementById('entryCopy');
+      if (heading) heading.textContent = 'Update your player.';
+      if (copy) copy.textContent = 'Change the nickname or color attached to your scores.';
+      if (nicknameInput) nicknameInput.value = profile.nickname || '';
+      if (nicknameColor) nicknameColor.value = safePlayerColor(profile.nicknameColor);
+      document.querySelectorAll('.color-btn').forEach((btn) => btn.classList.toggle('active', safePlayerColor(btn.dataset.color) === safePlayerColor(profile.nicknameColor)));
+      cancelProfileEdit?.classList.remove('hidden');
+      showView('auth'); setStatus('Edit your player identity, then save your changes.'); nicknameInput?.focus();
+    });
+  }
+  if (cancelProfileEdit) {
+    cancelProfileEdit.addEventListener('click', () => {
+      isEditingProfile = false;
+      const heading = document.getElementById('entryHeading'), copy = document.getElementById('entryCopy');
+      if (heading) heading.textContent = 'Make your mark.';
+      if (copy) copy.textContent = 'Choose a nickname and a color. Your scores will follow this player profile.';
+      cancelProfileEdit.classList.add('hidden'); showView('profile'); setStatus('Profile edit cancelled.');
+    });
+  }
+
   const resetStatsBtn = $('resetStatsBtn');
   if (resetStatsBtn) {
     resetStatsBtn.addEventListener('click', async () => {
       if (!currentUser) return;
 
-      const confirm = window.confirm('Are you sure? This will delete all your stats and remove you from the leaderboard.');
+      const confirm = window.confirm('Reset your performance data? This removes your leaderboard score, attempt counts, and local trend history. Your nickname and player identity will stay.');
       if (!confirm) return;
 
       try {
@@ -1274,6 +1266,9 @@ function initializeEventListeners() {
         applyTierToElement(document.getElementById('profileTier'), null);
 
         leaderboard = [];
+        recentTimes = [];
+        try { localStorage.removeItem('rashreflex_recent_' + currentUser.uid); } catch {}
+        renderSparkline();
         if (leaderboardListFull) leaderboardListFull.innerHTML = '<li style="justify-content:center;color:var(--muted);">Be the first on the board.</li>';
         listenLeaderboard();
 
@@ -1289,49 +1284,30 @@ function initializeEventListeners() {
   if (nicknameForm) {
     nicknameForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-
       const nickname = escapeNickname(nicknameInput?.value);
-      const color = nicknameColor?.value || '#E8B923';
-
-      if (!nickname) {
-        setStatus('Please enter a nickname.');
-        return;
-      }
-
+      const color = safePlayerColor(nicknameColor?.value || '#D7FF45');
+      if (!nickname || nickname.length < 2) { setStatus('Use a nickname with at least 2 characters.'); return; }
+      const editingExistingProfile = isEditingProfile;
       try {
-        setStatus('Checking nickname availability...');
-
-        const leaderboardQuery = query(
-          collection(db, 'leaderboard'),
-          where('nickname', '==', nickname),
-          where('nicknameColor', '==', color)
-        );
+        setStatus(editingExistingProfile ? 'Saving your player identity…' : 'Checking nickname availability…');
+        const leaderboardQuery = query(collection(db, 'leaderboard'), where('nickname', '==', nickname), where('nicknameColor', '==', color));
         const leaderboardDocs = await getDocs(leaderboardQuery);
-
-        if (leaderboardDocs.size > 0) {
-          setStatus('This nickname with this color is already taken. Choose a different combination.');
-          return;
-        }
-
-        setStatus('Starting game...');
-
-        if (!auth.currentUser) {
-          await signInAnonymously(auth);
-        }
-
+        const takenByAnotherPlayer = leaderboardDocs.docs.some((item) => item.id !== currentUser?.uid);
+        if (takenByAnotherPlayer) { setStatus('That nickname and color combination is already taken. Choose another.'); return; }
+        if (!auth.currentUser) await signInAnonymously(auth);
         currentUser = auth.currentUser || currentUser;
-
-        if (!currentUser) {
-          throw new Error('Unable to start session.');
-        }
-
+        if (!currentUser) throw new Error('Unable to start your player session.');
         profile = await ensureUserDoc(currentUser);
         await saveNickname(nickname, color);
-        await enterApp();
-      } catch (error) {
-        console.error('Auth error:', error);
-        setStatus(safeErrorMessage(error));
-      }
+        if (editingExistingProfile) {
+          isEditingProfile = false;
+          const heading = document.getElementById('entryHeading'), copy = document.getElementById('entryCopy');
+          if (heading) heading.textContent = 'Make your mark.';
+          if (copy) copy.textContent = 'Choose a nickname and a color. Your scores will follow this player profile.';
+          $('cancelProfileEdit')?.classList.add('hidden');
+          await updateProfileView(); showView('profile'); setStatus('Player profile updated.');
+        } else { await enterApp(); }
+      } catch (error) { console.error('Player setup error:', error); setStatus(safeErrorMessage(error)); }
     });
   }
 
@@ -1417,6 +1393,7 @@ onAuthStateChanged(auth, async (user) => {
   if (!user) {
     currentUser = null;
     profile = null;
+    isEditingProfile = false;
     leaderboard = [];
     clearWaitTimer();
     stopAllGameSounds();
