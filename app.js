@@ -79,6 +79,13 @@ const statsWorstTime = $('statsWorstTime');
 const statsAttempts = $('statsAttempts');
 const statsRank = $('statsRank');
 const statsSuccess = $('statsSuccess');
+const statsMedianTime = $('statsMedianTime');
+const statsSpread = $('statsSpread');
+const focusModeToggle = $('focusModeToggle');
+const focusModeState = $('focusModeState');
+const hapticsToggle = $('hapticsToggle');
+const hapticsState = $('hapticsState');
+const exportStatsBtn = $('exportStatsBtn');
 
 const profileNickname = $('profileNickname');
 const profileNicknameColorPreview = $('profileNicknameColorPreview');
@@ -98,6 +105,9 @@ let dailyChallenge = null;
 let recentTimes = [];
 let sessionTimes = [];
 let isAimMode = false;
+let focusModeEnabled = false;
+let hapticsEnabled = true;
+try { hapticsEnabled = localStorage.getItem('rashreflex_haptics') !== 'off'; } catch {}
 let badgeState = { pbCount: 0, unlocked: [], latest: '' };
 let isEditingProfile = false;
 
@@ -107,6 +117,31 @@ let failSound = null;
 
 function setStatus(message) {
   if (authStatus) authStatus.textContent = message;
+}
+
+function triggerHaptic(pattern) {
+  if (!hapticsEnabled || typeof navigator.vibrate !== 'function') return;
+  navigator.vibrate(pattern);
+}
+
+function setFocusMode(enabled) {
+  focusModeEnabled = Boolean(enabled);
+  document.body.classList.toggle('rr-focus-mode', focusModeEnabled);
+  if (focusModeToggle) {
+    focusModeToggle.classList.toggle('active', focusModeEnabled);
+    focusModeToggle.setAttribute('aria-pressed', String(focusModeEnabled));
+  }
+  if (focusModeState) focusModeState.textContent = focusModeEnabled ? 'ON' : 'OFF';
+}
+
+function setHapticsEnabled(enabled) {
+  hapticsEnabled = Boolean(enabled);
+  try { localStorage.setItem('rashreflex_haptics', hapticsEnabled ? 'on' : 'off'); } catch {}
+  if (hapticsToggle) {
+    hapticsToggle.classList.toggle('active', hapticsEnabled);
+    hapticsToggle.setAttribute('aria-pressed', String(hapticsEnabled));
+  }
+  if (hapticsState) hapticsState.textContent = hapticsEnabled ? 'ON' : 'OFF';
 }
 
 function escapeNickname(value) {
@@ -414,11 +449,27 @@ function pushRecentTime(timeMs) {
   renderSparkline();
 }
 
+function updateRecentSummary(times = recentTimes) {
+  const values = times.filter((value) => typeof value === 'number' && Number.isFinite(value) && value > 0);
+  if (!values.length) {
+    if (statsMedianTime) statsMedianTime.textContent = '—';
+    if (statsSpread) statsSpread.textContent = '—';
+    return;
+  }
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  const median = sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+  const spread = sorted[sorted.length - 1] - sorted[0];
+  if (statsMedianTime) statsMedianTime.textContent = formatMs(median);
+  if (statsSpread) statsSpread.textContent = Math.round(spread) + ' ms';
+}
+
 function renderSparkline() {
   const container = document.getElementById('sparklineContainer');
   if (!container) return;
 
   const times = recentTimes.filter(t => typeof t === 'number' && t > 0);
+  updateRecentSummary(times);
   if (times.length < 2) {
     container.innerHTML = '<p class="sparkline-empty">Play a few rounds to see your trend.</p>';
     return;
@@ -527,6 +578,25 @@ function registerPersonalBestBadge() {
   } else {
     saveBadgeState();
   }
+}
+
+function exportRecentStats() {
+  const values = recentTimes.filter((value) => typeof value === 'number' && Number.isFinite(value) && value > 0);
+  if (!values.length) {
+    setStatus('Play a few rounds before exporting your trend.');
+    return;
+  }
+  const rows = ['attempt,reaction_ms', ...values.map((value, index) => (index + 1) + ',' + Math.round(value))];
+  const blob = new Blob([rows.join('\\r\\n')], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'rash-reflex-' + getTodayDateStr() + '.csv';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setStatus('Recent reaction history exported as CSV.');
 }
 
 function renderSessionRecap(times) {
@@ -1137,7 +1207,7 @@ async function finishRound(timeMs) {
     updateStats().catch(() => {});
     checkDailyChallengeCompletion(timeMs).catch(() => {});
     pushRecentTime(timeMs);
-    if (navigator.vibrate) navigator.vibrate(40);
+    triggerHaptic(40);
   } catch (error) {
     console.error(error);
     setStatus('Saved locally, but the score could not be stored yet.');
@@ -1172,7 +1242,7 @@ async function tooSoon() {
     }, 700);
   }
 
-  if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+  triggerHaptic([100, 50, 100, 50, 200]);
 
   if (feedbackZone) {
     feedbackZone.classList.remove('hidden');
@@ -1245,7 +1315,7 @@ async function tooLate(timeMs) {
     }, 700);
   }
 
-  if (navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 200]);
+  triggerHaptic([100, 50, 100, 50, 200]);
 
   if (feedbackZone) {
     feedbackZone.classList.remove('hidden');
@@ -1324,6 +1394,49 @@ function safeErrorMessage(error) {
 }
 
 function initializeEventListeners() {
+  setHapticsEnabled(hapticsEnabled);
+  setFocusMode(false);
+
+  const onGlobalKeydown = (event) => {
+    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key === 'Escape' && focusModeEnabled) {
+      setFocusMode(false);
+      return;
+    }
+    const target = event.target;
+    const typing = target instanceof HTMLElement && (
+      target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName)
+    );
+    if (typing || target instanceof HTMLButtonElement) return;
+
+    if ((event.key === 'f' || event.key === 'F') && currentView === 'play') {
+      event.preventDefault();
+      setFocusMode(!focusModeEnabled);
+      return;
+    }
+    if ((event.key === 'm' || event.key === 'M') && currentView === 'play') {
+      event.preventDefault();
+      setHapticsEnabled(!hapticsEnabled);
+      return;
+    }
+    if (event.code === 'Space' && currentView === 'play') {
+      event.preventDefault();
+      if (gameButton && !gameButton.disabled && !gameButton.classList.contains('hidden')) gameButton.click();
+      return;
+    }
+    if ((event.key === 'r' || event.key === 'R') && currentView === 'play' &&
+      ['idle', 'result', 'tooSoon', 'tooLate'].includes(phase)) {
+      event.preventDefault();
+      resetGameStage();
+      startRound();
+    }
+  };
+  window.addEventListener('keydown', onGlobalKeydown);
+
+  focusModeToggle?.addEventListener('click', () => setFocusMode(!focusModeEnabled));
+  hapticsToggle?.addEventListener('click', () => setHapticsEnabled(!hapticsEnabled));
+  exportStatsBtn?.addEventListener('click', exportRecentStats);
+
   const tierPromotionClose = document.getElementById('tierPromotionClose');
   if (tierPromotionClose) {
     tierPromotionClose.addEventListener('click', dismissTierPromotion);
