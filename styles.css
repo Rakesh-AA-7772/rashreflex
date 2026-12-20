@@ -60,3 +60,23 @@
   .session-recap-stats strong{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){.game-stage.perfect-hit{animation:none}}
+
+
+/* Compact utilities added for the PWA/mobile quality-of-life update */
+.utility-toggle { font-size: 8px; }
+body.rr-focus-mode .top-nav,
+body.rr-focus-mode .app-footer,
+body.rr-focus-mode .play-intro,
+body.rr-focus-mode .game-lower-grid { display: none !important; }
+body.rr-focus-mode .app-shell { width: min(100% - 28px, 1120px); min-height: 100vh; padding-top: 18px; padding-bottom: 18px; }
+body.rr-focus-mode .game-toolbar { justify-content: flex-end; align-items: center; margin-bottom: 10px; padding-top: 0; }
+body.rr-focus-mode .difficulty-control,
+body.rr-focus-mode .combo-display { display: none !important; }
+body.rr-focus-mode .game-stage { min-height: min(72vh, 640px); }
+#exportStatsBtn { min-height: 36px; padding: 0 13px; font-size: 8px; white-space: nowrap; }
+@media(max-width:700px) {
+  .game-toolbar { padding-top: 10px !important; gap: 9px; }
+  .game-toolbar .mode-toggle { position: static !important; }
+  .game-toolbar .utility-toggle { align-self: flex-start; }
+  body.rr-focus-mode .game-toolbar { align-items: flex-start; }
+}
