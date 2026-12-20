@@ -28,18 +28,23 @@
   });
 
   const mount=()=>{
-    const note=document.querySelector(".identity-panel .privacy-note");
-    if(note&&!button.isConnected){
-      note.insertAdjacentElement("afterend",button);
-      button.insertAdjacentElement("afterend",help);
-    }else if(!button.isConnected&&document.body){
-      Object.assign(button.style,{
-        position:"fixed",right:"16px",bottom:"max(16px, env(safe-area-inset-bottom))",
-        zIndex:"1000",width:"auto",margin:"0",padding:"11px 14px",
-        boxShadow:"0 8px 28px rgba(0,0,0,.28)"
-      });
-      document.body.append(button,help);
+    if(button.isConnected)return;
+    if(!document.body){
+      document.addEventListener("DOMContentLoaded",mount,{once:true});
+      return;
     }
+    Object.assign(button.style,{
+      position:"fixed",right:"max(12px, env(safe-area-inset-right))",
+      bottom:"max(14px, env(safe-area-inset-bottom))",zIndex:"1000",
+      width:"auto",minHeight:"40px",margin:"0",padding:"10px 13px",
+      boxShadow:"0 8px 28px rgba(0,0,0,.28)"
+    });
+    Object.assign(help.style,{
+      position:"fixed",right:"12px",
+      bottom:"max(62px, calc(14px + env(safe-area-inset-bottom) + 48px))",
+      zIndex:"1000",width:"min(300px, calc(100vw - 24px))"
+    });
+    document.body.append(button,help);
   };
 
   const showHelp=()=>{
