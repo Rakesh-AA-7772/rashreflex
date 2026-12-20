@@ -703,6 +703,7 @@ function breakCombo() {
 }
 
 function showView(view) {
+  if (view !== 'play' && focusModeEnabled) setFocusMode(false);
   if (authView) authView.classList.toggle('hidden', view !== 'auth');
   if (playView) playView.classList.toggle('hidden', view !== 'play');
   if (leaderboardView) leaderboardView.classList.toggle('hidden', view !== 'leaderboard');
